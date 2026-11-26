@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pipeline Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f7fa; color: #222; }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; margin-top: 2rem; }
+        table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+        th, td { border: 1px solid #dcdde1; padding: 8px 12px; text-align: left; }
+        th { background: #3498db; color: #fff; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        .status { color: #27ae60; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <h1>Data Pipeline Dashboard</h1>
+    <p class="status" id="status">Auto-refreshing every 5 seconds &mdash; last update: <span id="updated">just now</span></p>
+
+    <h2>Merged Orders</h2>
+    <table id="orders-table">
+        <thead><tr><th>Order ID</th><th>Customer ID</th><th>Amount</th><th>Currency</th><th>Amount CNY</th><th>Customer Name</th><th>Region</th></tr></thead>
+        <tbody>
+            {% for row in orders %}
+            <tr>
+                <td>{{ row.order_id }}</td><td>{{ row.customer_id }}</td>
+                <td>{{ row.amount }}</td><td>{{ row.currency }}</td>
+                <td>{{ row.amount_cny }}</td><td>{{ row.customer_name }}</td>
+                <td>{{ row.region }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Average Amount (CNY) by Region</h2>
+    <table id="summary-table">
+        <thead><tr><th>Region</th><th>Average Amount CNY</th></tr></thead>
+        <tbody>
+            {% for row in summary %}
+            <tr><td>{{ row.region }}</td><td>{{ row.avg_amount_cny }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        function renderRows(tbody, columns, rows) {
+            tbody.innerHTML = rows.map(r =>
+                '<tr>' + columns.map(c => '<td>' + (r[c] ?? '') + '</td>').join('') + '</tr>'
+            ).join('');
+        }
+
+        function refresh() {
+            fetch('/api/data')
+                .then(response => response.json())
+                .then(data => {
+                    renderRows(document.querySelector('#orders-table tbody'),
+                        ['order_id', 'customer_id', 'amount', 'currency', 'amount_cny', 'customer_name', 'region'],
+                        data.orders);
+                    renderRows(document.querySelector('#summary-table tbody'),
+                        ['region', 'avg_amount_cny'], data.summary);
+                    document.getElementById('updated').textContent = new Date().toLocaleTimeString();
+                })
+                .catch(error => console.error('Refresh failed:', error));
+        }
+
+        setInterval(refresh, 5000);
+    </script>
+</body>
+</html>
