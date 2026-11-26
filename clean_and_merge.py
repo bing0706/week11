@@ -21,9 +21,15 @@ CURRENCY_RATES = {
 
 
 def load_data():
-    """Read the two TXT (CSV-style) files from the data directory."""
+    """Read customer data and all order*.txt files from the data directory."""
     customers = pd.read_csv(DATA_DIR / "customer.txt")
-    orders = pd.read_csv(DATA_DIR / "order.txt")
+    order_files = sorted(DATA_DIR.glob("order*.txt"))
+    if not order_files:
+        raise FileNotFoundError("No order*.txt files found in the data directory.")
+    orders = pd.concat(
+        [pd.read_csv(path) for path in order_files], ignore_index=True
+    )
+    print(f"Loaded order files: {[path.name for path in order_files]}")
     return customers, orders
 
 

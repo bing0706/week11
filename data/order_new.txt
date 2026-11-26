@@ -1,0 +1,4 @@
+order_id,customer_id,amount,currency
+O1006,C002,200,USD
+O1007,C003,80,EUR
+O1001,C001,120,USD
